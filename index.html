@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Golden Phoenix #61064 — Stinknet AI Identifier</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            ocean: {
+              navy: '#0B3954',
+              primary: '#0B3954',
+              hover: '#082A3E',
+              teal: '#0E8A8A',
+              tealLight: '#14B8A6',
+              ice: '#F2F8FA',
+              preview: '#E6F1F5',
+              border: '#DCE8EE',
+              callout: '#E8F6F8',
+              muted: '#4B6B82',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- TensorFlow.js & Teachable Machine Image Library -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+
+  <style>
+    /* Smooth progress bar transitions and subtle animations */
+    .progress-fill {
+      transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .live-dot {
+      animation: pulseDot 1.4s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .spinner {
+      animation: spin 0.85s linear infinite;
+    }
+
+    /* Toast notification animation */
+    #toast {
+      transition: opacity 220ms ease, transform 220ms ease;
+    }
+  </style>
+</head>
+<body class="bg-ocean-ice text-ocean-navy font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- =====================================================================
+       STICKY HEADER
+       ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-ocean-border">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      <!-- Brand / Team Emblem -->
+      <div class="flex items-center gap-3">
+        <!-- Place image_3c130d.png in the same folder as index.html on GitHub Pages to load it automatically -->
+        <img
+          id="teamLogo"
+          src="image_3c130d.png"
+          alt="Golden Phoenix #61064 Logo"
+          class="h-14 w-auto object-contain cursor-pointer"
+          title="Click to load logo file"
+          onerror="this.classList.add('hidden'); var btn = document.getElementById('loadLogoBtn'); if (btn) btn.classList.remove('hidden');"
+        />
+
+        <!-- Subtle fallback button shown only if the local filename cannot be resolved in sandboxed preview -->
+        <button
+          id="loadLogoBtn"
+          type="button"
+          class="hidden px-2.5 py-1.5 rounded-lg border border-ocean-border bg-ocean-ice hover:bg-ocean-preview text-ocean-navy text-xs font-semibold transition-colors cursor-pointer shrink-0"
+        >
+          Load logo file
+        </button>
+
+        <!-- Hidden file input for loading the exact original logo file -->
+        <input id="logoFileInput" type="file" accept="image/*" class="hidden" />
+
+        <a href="#identify" class="leading-tight focus:outline-none">
+          <div class="text-lg sm:text-xl font-extrabold tracking-tight text-ocean-navy">
+            Golden Phoenix
+          </div>
+          <div class="text-[11px] font-bold tracking-[0.14em] text-ocean-teal uppercase">
+            FLL TEAM #61064
+          </div>
+        </a>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav aria-label="Main navigation" class="flex items-center gap-5 sm:gap-8">
+        <button
+          type="button"
+          data-coming-soon="Learn"
+          class="text-sm font-semibold text-ocean-muted hover:text-ocean-navy transition-colors py-2 cursor-pointer"
+        >
+          Learn
+        </button>
+        <a
+          href="#identify"
+          aria-current="page"
+          class="text-sm font-bold text-ocean-navy py-2 border-b-2 border-ocean-teal"
+        >
+          Identify
+        </a>
+        <button
+          type="button"
+          data-coming-soon="Survey"
+          class="text-sm font-semibold text-ocean-muted hover:text-ocean-navy transition-colors py-2 cursor-pointer"
+        >
+          Survey
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       MAIN SECTION: AI IDENTIFIER
+       ===================================================================== -->
+  <main id="identify" class="flex-1 py-10 sm:py-14 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-6xl mx-auto">
+
+      <!-- Section Heading -->
+      <div class="max-w-2xl mb-8 sm:mb-10">
+        <p class="text-xs sm:text-[13px] font-bold tracking-[0.14em] uppercase text-ocean-teal mb-2.5">
+          IDENTIFY / PUT YOUR EYE TO THE TEST
+        </p>
+        <h1 class="text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight text-ocean-navy leading-tight mb-3">
+          Could it be stinknet?
+        </h1>
+        <p class="text-base sm:text-lg text-ocean-muted leading-relaxed">
+          Upload a close, clear plant photo or take one with your camera. Our team’s trained model compares two classes: stinknet and nonstinknet.
+        </p>
+      </div>
+
+      <!-- Two-Column Responsive Cards -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-stretch">
+
+        <!-- ===============================================================
+             LEFT CARD: IMAGE UPLOAD & LIVE CAMERA
+             =============================================================== -->
+        <section
+          aria-label="Plant photo input"
+          class="bg-white rounded-2xl border border-ocean-border shadow-sm p-5 sm:p-7 flex flex-col justify-between"
+        >
+          <div>
+            <!-- Dropzone / Preview Box (Click-to-upload & Drag-and-Drop) -->
+            <div
+              id="dropzone"
+              role="button"
+              tabindex="0"
+              aria-label="Upload or drop a plant photo"
+              class="relative w-full aspect-[4/3] rounded-xl bg-ocean-preview border-2 border-dashed border-[#BFD7E2] overflow-hidden flex items-center justify-center transition-colors duration-200 cursor-pointer hover:border-ocean-teal"
+            >
+              <!-- Empty State Placeholder -->
+              <div id="emptyState" class="text-center px-6 py-8 select-none pointer-events-none">
+                <div class="w-14 h-14 mx-auto mb-3.5 rounded-full bg-white/80 border border-ocean-border flex items-center justify-center text-ocean-primary shadow-xs">
+                  <!-- Minimal Plant & Camera SVG Icon -->
+                  <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 21V11" />
+                    <path d="M12 11C12 7.5 9.5 5 6 5C6 8.5 8.5 11 12 11Z" />
+                    <path d="M12 13C12 9.5 14.5 7 18 7C18 10.5 15.5 13 12 13Z" />
+                    <path d="M5 18H19" stroke-opacity="0.35" />
+                  </svg>
+                </div>
+                <p class="text-sm sm:text-base font-semibold text-ocean-navy">
+                  Your plant photo goes here
+                </p>
+                <p class="text-xs sm:text-sm text-ocean-muted mt-1">
+                  Drag &amp; drop an image, choose a photo, or open your camera
+                </p>
+              </div>
+
+              <!-- Uploaded / Sample Image Preview -->
+              <img
+                id="previewImage"
+                alt="Selected plant preview"
+                class="hidden w-full h-full object-contain bg-[#DDEBF0]"
+              />
+
+              <!-- Live Camera Video Feed -->
+              <video
+                id="cameraVideo"
+                autoplay
+                playsinline
+                muted
+                class="hidden w-full h-full object-cover"
+              ></video>
+
+              <!-- Live Camera Badge -->
+              <div
+                id="liveBadge"
+                class="hidden absolute top-3 left-3 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-ocean-teal text-white text-xs font-bold tracking-wider uppercase shadow-md"
+              >
+                <span class="w-2 h-2 rounded-full bg-white live-dot"></span>
+                LIVE
+              </div>
+            </div>
+
+            <!-- Hidden File Input -->
+            <input
+              id="fileInput"
+              type="file"
+              accept="image/*"
+              class="hidden"
+            />
+          </div>
+
+          <!-- Action Buttons Row -->
+          <div class="mt-5 flex flex-wrap items-center gap-3">
+            <!-- Primary: Choose photo -->
+            <button
+              id="choosePhotoBtn"
+              type="button"
+              class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-ocean-primary hover:bg-ocean-hover active:scale-[0.99] text-white text-sm font-semibold shadow-sm transition-all cursor-pointer"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+              Choose photo
+            </button>
+
+            <!-- Secondary: Open / Stop camera -->
+            <button
+              id="cameraBtn"
+              type="button"
+              class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-ocean-ice border border-ocean-border hover:border-ocean-primary text-ocean-navy text-sm font-semibold transition-all cursor-pointer"
+            >
+              <svg class="w-4 h-4 text-ocean-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                <circle cx="12" cy="13" r="4" />
+              </svg>
+              <span id="cameraBtnLabel">Open camera</span>
+            </button>
+
+            <!-- Underlined Text Button: Try sample -->
+            <button
+              id="sampleBtn"
+              type="button"
+              class="px-3 py-3 text-sm font-semibold text-ocean-primary hover:text-ocean-teal underline underline-offset-4 decoration-2 transition-colors cursor-pointer"
+            >
+              Try sample
+            </button>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             RIGHT CARD: MODEL SUGGESTION & CONFIDENCE BARS
+             =============================================================== -->
+        <section
+          aria-label="Model suggestion and results"
+          class="bg-white rounded-2xl border border-ocean-border shadow-sm p-5 sm:p-7 flex flex-col justify-between"
+        >
+          <div>
+            <!-- Eyebrow -->
+            <p class="text-xs font-bold tracking-[0.14em] uppercase text-ocean-teal mb-2">
+              MODEL SUGGESTION
+            </p>
+
+            <!-- Dynamic Heading -->
+            <h2 id="resultHeading" class="text-xl sm:text-2xl font-extrabold text-ocean-navy tracking-tight">
+              Let’s take a closer look.
+            </h2>
+
+            <!-- Status / Loading Indicator -->
+            <div id="statusRow" class="mt-2.5 flex items-center gap-2.5 text-sm text-ocean-muted">
+              <span
+                id="loadingSpinner"
+                class="hidden w-4 h-4 rounded-full border-2 border-ocean-teal border-t-transparent spinner shrink-0"
+                aria-hidden="true"
+              ></span>
+              <span id="statusText">Choose a photo to load the AI model.</span>
+            </div>
+
+            <!-- Inline Error Alert (Hidden by default) -->
+            <div
+              id="errorBox"
+              role="alert"
+              class="hidden mt-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm leading-relaxed"
+            ></div>
+
+            <!-- Dynamic Results List (Confidence Bars) -->
+            <div id="resultsContainer" class="mt-5 space-y-3.5 hidden" aria-live="polite">
+              <!-- Populated dynamically by JavaScript -->
+            </div>
+          </div>
+
+          <!-- Disclaimer & Privacy Footer -->
+          <div class="mt-6 space-y-4">
+            <!-- Soft Warm Disclaimer Callout Box -->
+            <div class="rounded-xl bg-amber-50/90 border-l-4 border-amber-400 px-4 py-3.5 text-[13px] sm:text-sm text-ocean-navy leading-relaxed">
+              AI scores show the model’s preference, not verified accuracy. Lighting, backgrounds, and unfamiliar plants can cause confident mistakes. Compare the visible features and ask a knowledgeable person before acting.
+            </div>
+
+            <!-- Privacy Note -->
+            <p class="text-xs text-ocean-muted leading-relaxed">
+              Photos are processed in your browser and are not sent to our team. Model files load from Google and libraries from jsDelivr. Camera access needs your permission.
+            </p>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Subtle Footer -->
+  <footer class="py-6 px-4 text-center text-xs text-ocean-muted border-t border-ocean-border/70 bg-white/60">
+    An Innovation Project by <span class="font-semibold text-ocean-navy">Golden Phoenix #61064</span> · Powered by TensorFlow.js &amp; Teachable Machine
+  </footer>
+
+  <!-- Subtle Toast Notification for 'Learn' / 'Survey' -->
+  <div
+    id="toast"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 bg-ocean-navy text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2"
+  >
+    <span class="w-2 h-2 rounded-full bg-ocean-tealLight"></span>
+    <span id="toastText">Coming in the next step!</span>
+  </div>
+
+  <!-- =====================================================================
+       APPLICATION LOGIC & TEACHABLE MACHINE INTEGRATION
+       ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Exact Teachable Machine Model URL
+      const MODEL_URL = 'https://teachablemachine.withgoogle.com/models/OoO-oNaHsh/';
+
+      // DOM References
+      const dropzone = document.getElementById('dropzone');
+      const emptyState = document.getElementById('emptyState');
+      const previewImage = document.getElementById('previewImage');
+      const cameraVideo = document.getElementById('cameraVideo');
+      const liveBadge = document.getElementById('liveBadge');
+      const fileInput = document.getElementById('fileInput');
+      const choosePhotoBtn = document.getElementById('choosePhotoBtn');
+      const cameraBtn = document.getElementById('cameraBtn');
+      const cameraBtnLabel = document.getElementById('cameraBtnLabel');
+      const sampleBtn = document.getElementById('sampleBtn');
+
+      const resultHeading = document.getElementById('resultHeading');
+      const loadingSpinner = document.getElementById('loadingSpinner');
+      const statusText = document.getElementById('statusText');
+      const errorBox = document.getElementById('errorBox');
+      const resultsContainer = document.getElementById('resultsContainer');
+
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toastText');
+
+      // Application State
+      let model = null;
+      let modelLoadPromise = null;
+      let cameraStream = null;
+      let isCameraActive = false;
+      let animationFrameId = null;
+      let lastPredictTime = 0;
+      let isPredictingFrame = false;
+      let currentObjectUrl = null;
+      let toastTimeout = null;
+
+      // ===================================================================
+      // TOAST HELPER
+      // ===================================================================
+      function showToast(message) {
+        if (!toast || !toastText) return;
+        toastText.textContent = message;
+        toast.classList.remove('opacity-0', 'translate-y-2');
+        toast.classList.add('opacity-100', 'translate-y-0');
+
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toast.classList.remove('opacity-100', 'translate-y-0');
+          toast.classList.add('opacity-0', 'translate-y-2');
+        }, 2600);
+      }
+
+      // Wire up 'Learn' and 'Survey' coming-soon buttons
+      document.querySelectorAll('[data-coming-soon]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const sectionName = btn.getAttribute('data-coming-soon') || 'This section';
+          showToast(`${sectionName} section is coming in the next step!`);
+        });
+      });
+
+      // ===================================================================
+      // ORIGINAL LOGO FILE LOADER (zero modifications to the image)
+      // ===================================================================
+      const teamLogo = document.getElementById('teamLogo');
+      const loadLogoBtn = document.getElementById('loadLogoBtn');
+      const logoFileInput = document.getElementById('logoFileInput');
+      let logoObjectUrl = null;
+
+      if (teamLogo && loadLogoBtn && logoFileInput) {
+        if (teamLogo.complete && teamLogo.naturalWidth === 0) {
+          teamLogo.classList.add('hidden');
+          loadLogoBtn.classList.remove('hidden');
+        }
+
+        teamLogo.addEventListener('click', () => logoFileInput.click());
+        loadLogoBtn.addEventListener('click', () => logoFileInput.click());
+
+        logoFileInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file || !file.type.startsWith('image/')) return;
+          if (logoObjectUrl) {
+            URL.revokeObjectURL(logoObjectUrl);
+          }
+          logoObjectUrl = URL.createObjectURL(file);
+          teamLogo.src = logoObjectUrl;
+          teamLogo.classList.remove('hidden');
+          loadLogoBtn.classList.add('hidden');
+          showToast('Original logo loaded!');
+          logoFileInput.value = '';
+        });
+      }
+
+      // ===================================================================
+      // UI STATUS & ERROR HELPERS
+      // ===================================================================
+      function setStatus(message, isLoading) {
+        statusText.textContent = message;
+        if (isLoading) {
+          loadingSpinner.classList.remove('hidden');
+        } else {
+          loadingSpinner.classList.add('hidden');
+        }
+      }
+
+      function showError(message) {
+        errorBox.textContent = message;
+        errorBox.classList.remove('hidden');
+      }
+
+      function clearError() {
+        errorBox.textContent = '';
+        errorBox.classList.add('hidden');
+      }
+
+      // ===================================================================
+      // LAZY-LOAD TEACHABLE MACHINE MODEL
+      // ===================================================================
+      async function ensureModelLoaded() {
+        if (model) return model;
+
+        if (typeof tmImage === 'undefined' || !tmImage.load) {
+          throw new Error(
+            'The Teachable Machine library failed to load. Please check your internet connection and refresh the page.'
+          );
+        }
+
+        if (!modelLoadPromise) {
+          setStatus('Loading Golden Phoenix AI model...', true);
+          const modelJsonUrl = MODEL_URL + 'model.json';
+          const metadataJsonUrl = MODEL_URL + 'metadata.json';
+
+          modelLoadPromise = tmImage
+            .load(modelJsonUrl, metadataJsonUrl)
+            .then((loadedModel) => {
+              model = loadedModel;
+              return model;
+            })
+            .catch((err) => {
+              modelLoadPromise = null;
+              throw err;
+            });
+        }
+
+        return modelLoadPromise;
+      }
+
+      // ===================================================================
+      // RENDER PREDICTIONS
+      // ===================================================================
+      function renderPredictions(predictions, isLive) {
+        if (!predictions || predictions.length === 0) return;
+
+        // Sort descending by probability
+        const sorted = [...predictions].sort((a, b) => b.probability - a.probability);
+        const top = sorted[0];
+        const topPercent = Math.round(top.probability * 100);
+
+        resultHeading.textContent = `Looks most like: ${top.className} (${topPercent}%)`;
+        setStatus(
+          isLive
+            ? 'Live camera active — analyzing frames in real time.'
+            : 'Analysis complete. Compare with visible plant features below.',
+          false
+        );
+
+        resultsContainer.classList.remove('hidden');
+        resultsContainer.innerHTML = '';
+
+        sorted.forEach((item, index) => {
+          const pct = Math.max(0, Math.min(100, item.probability * 100));
+          const pctLabel = pct.toFixed(1) + '%';
+          const isTop = index === 0;
+
+          const row = document.createElement('div');
+          row.className = 'space-y-1.5';
+
+          const header = document.createElement('div');
+          header.className = 'flex items-center justify-between text-sm';
+
+          const nameSpan = document.createElement('span');
+          nameSpan.className = isTop
+            ? 'font-bold text-ocean-navy capitalize'
+            : 'font-medium text-ocean-muted capitalize';
+          nameSpan.textContent = item.className;
+
+          const scoreSpan = document.createElement('span');
+          scoreSpan.className = isTop
+            ? 'font-bold text-ocean-teal tabular-nums'
+            : 'font-semibold text-ocean-muted tabular-nums';
+          scoreSpan.textContent = pctLabel;
+
+          header.appendChild(nameSpan);
+          header.appendChild(scoreSpan);
+
+          const track = document.createElement('div');
+          track.className = 'w-full h-3 rounded-full bg-ocean-preview overflow-hidden';
+
+          const fill = document.createElement('div');
+          fill.className = isTop
+            ? 'h-full rounded-full bg-ocean-teal progress-fill'
+            : 'h-full rounded-full bg-[#9BB7C7] progress-fill';
+          fill.style.width = `${pct.toFixed(1)}%`;
+
+          track.appendChild(fill);
+          row.appendChild(header);
+          row.appendChild(track);
+          resultsContainer.appendChild(row);
+        });
+      }
+
+      // ===================================================================
+      // PREDICT STATIC IMAGE
+      // ===================================================================
+      async function predictImageElement(imgEl) {
+        clearError();
+        try {
+          const loadedModel = await ensureModelLoaded();
+          setStatus('Analyzing plant photo...', true);
+          const predictions = await loadedModel.predict(imgEl);
+          renderPredictions(predictions, false);
+        } catch (err) {
+          console.error('Prediction error:', err);
+          setStatus('Could not complete analysis.', false);
+          showError(
+            err && err.message
+              ? err.message
+              : 'Unable to load the AI model or analyze this image. Please check your connection and try again.'
+          );
+        }
+      }
+
+      // ===================================================================
+      // HANDLE FILE UPLOAD (CLICK OR DRAG-AND-DROP)
+      // ===================================================================
+      function handleImageFile(file) {
+        clearError();
+        if (!file) return;
+
+        if (!file.type || !file.type.startsWith('image/')) {
+          showError('Please choose a valid image file (such as JPG, PNG, or WebP).');
+          return;
+        }
+
+        // Stop live camera if running
+        stopCamera();
+
+        if (currentObjectUrl) {
+          URL.revokeObjectURL(currentObjectUrl);
+        }
+        currentObjectUrl = URL.createObjectURL(file);
+
+        previewImage.onload = function () {
+          previewImage.onload = null;
+          predictImageElement(previewImage);
+        };
+        previewImage.onerror = function () {
+          previewImage.onerror = null;
+          showError('Could not read the selected image file. Please try another photo.');
+        };
+
+        previewImage.src = currentObjectUrl;
+        emptyState.classList.add('hidden');
+        cameraVideo.classList.add('hidden');
+        liveBadge.classList.add('hidden');
+        previewImage.classList.remove('hidden');
+      }
+
+      // Choose photo button
+      choosePhotoBtn.addEventListener('click', () => {
+        fileInput.click();
+      });
+
+      // File input change
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) {
+          handleImageFile(file);
+        }
+        // Reset input so selecting the same file again still triggers change
+        fileInput.value = '';
+      });
+
+      // Click or keyboard activation on dropzone (when camera is not active)
+      dropzone.addEventListener('click', () => {
+        if (!isCameraActive) {
+          fileInput.click();
+        }
+      });
+
+      dropzone.addEventListener('keydown', (e) => {
+        if (!isCameraActive && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          fileInput.click();
+        }
+      });
+
+      // Drag-and-drop handlers
+      ['dragenter', 'dragover'].forEach((eventName) => {
+        dropzone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.add('border-ocean-teal', 'bg-[#D9EEF3]');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach((eventName) => {
+        dropzone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropzone.classList.remove('border-ocean-teal', 'bg-[#D9EEF3]');
+        });
+      });
+
+      dropzone.addEventListener('drop', (e) => {
+        const files = e.dataTransfer && e.dataTransfer.files;
+        if (files && files.length > 0) {
+          handleImageFile(files[0]);
+        }
+      });
+
+      // ===================================================================
+      // TRY SAMPLE: GENERATE STINKNET-LIKE DESERT PLANT ON CANVAS
+      // ===================================================================
+      function createSamplePlantDataUrl() {
+        const canvas = document.createElement('canvas');
+        canvas.width = 480;
+        canvas.height = 360;
+        const ctx = canvas.getContext('2d');
+
+        // Warm desert soil & dry grass backdrop
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, 360);
+        bgGrad.addColorStop(0, '#B9A389');
+        bgGrad.addColorStop(0.55, '#8F775D');
+        bgGrad.addColorStop(1, '#5D4C3B');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, 480, 360);
+
+        // Subtle desert gravel texture
+        for (let i = 0; i < 180; i++) {
+          const x = (i * 73) % 480;
+          const y = (i * 137) % 360;
+          const r = (i % 3) + 1;
+          ctx.fillStyle = i % 2 === 0 ? 'rgba(255,245,225,0.14)' : 'rgba(55,40,28,0.18)';
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Finely divided carrot-like green stems and foliage
+        const stems = [
+          { x0: 240, y0: 360, cx: 210, cy: 250, x1: 165, y1: 140 },
+          { x0: 240, y0: 360, cx: 235, cy: 230, x1: 235, y1: 105 },
+          { x0: 245, y0: 360, cx: 280, cy: 245, x1: 315, y1: 135 },
+          { x0: 230, y0: 360, cx: 175, cy: 280, x1: 120, y1: 195 },
+          { x0: 255, y0: 360, cx: 310, cy: 270, x1: 365, y1: 190 },
+          { x0: 240, y0: 360, cx: 260, cy: 210, x1: 275, y1: 165 },
+        ];
+
+        ctx.lineCap = 'round';
+        stems.forEach((s) => {
+          // Main stem
+          ctx.strokeStyle = '#4A6B35';
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(s.x0, s.y0);
+          ctx.quadraticCurveTo(s.cx, s.cy, s.x1, s.y1);
+          ctx.stroke();
+
+          // Fern-like side leaflets
+          ctx.strokeStyle = '#5D8040';
+          ctx.lineWidth = 2;
+          for (let t = 0.25; t <= 0.8; t += 0.14) {
+            const px = (1 - t) * (1 - t) * s.x0 + 2 * (1 - t) * t * s.cx + t * t * s.x1;
+            const py = (1 - t) * (1 - t) * s.y0 + 2 * (1 - t) * t * s.cy + t * t * s.y1;
+
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.lineTo(px - 18, py - 10);
+            ctx.moveTo(px, py);
+            ctx.lineTo(px + 18, py - 8);
+            ctx.stroke();
+          }
+        });
+
+        // Distinctive round yellow globe-chamomile (stinknet) flower heads
+        const globes = [
+          { x: 235, y: 102, r: 24 },
+          { x: 165, y: 138, r: 21 },
+          { x: 315, y: 132, r: 22 },
+          { x: 275, y: 164, r: 19 },
+          { x: 120, y: 192, r: 17 },
+          { x: 365, y: 188, r: 18 },
+        ];
+
+        globes.forEach((g) => {
+          // Small green calyx base
+          ctx.fillStyle = '#4B6E32';
+          ctx.beginPath();
+          ctx.arc(g.x, g.y + g.r * 0.72, g.r * 0.45, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Yellow globe gradient
+          const grad = ctx.createRadialGradient(
+            g.x - g.r * 0.3,
+            g.y - g.r * 0.3,
+            g.r * 0.15,
+            g.x,
+            g.y,
+            g.r
+          );
+          grad.addColorStop(0, '#FFF07C');
+          grad.addColorStop(0.55, '#EAB308');
+          grad.addColorStop(1, '#A16207');
+
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(g.x, g.y, g.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Textured tiny florets across the globe
+          for (let a = 0; a < 18; a++) {
+            const angle = (a / 18) * Math.PI * 2;
+            const dist = (a % 3) * (g.r * 0.28);
+            const fx = g.x + Math.cos(angle) * dist;
+            const fy = g.y + Math.sin(angle) * dist;
+            ctx.fillStyle = a % 2 === 0 ? 'rgba(255, 250, 190, 0.75)' : 'rgba(146, 84, 10, 0.35)';
+            ctx.beginPath();
+            ctx.arc(fx, fy, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        });
+
+        return canvas.toDataURL('image/png');
+      }
+
+      sampleBtn.addEventListener('click', () => {
+        clearError();
+        stopCamera();
+
+        const sampleDataUrl = createSamplePlantDataUrl();
+        previewImage.onload = function () {
+          previewImage.onload = null;
+          predictImageElement(previewImage);
+        };
+        previewImage.src = sampleDataUrl;
+
+        emptyState.classList.add('hidden');
+        cameraVideo.classList.add('hidden');
+        liveBadge.classList.add('hidden');
+        previewImage.classList.remove('hidden');
+      });
+
+      // ===================================================================
+      // LIVE CAMERA MODE (requestAnimationFrame LOOP)
+      // ===================================================================
+      function stopCamera() {
+        isCameraActive = false;
+
+        if (animationFrameId !== null) {
+          cancelAnimationFrame(animationFrameId);
+          animationFrameId = null;
+        }
+
+        if (cameraStream) {
+          cameraStream.getTracks().forEach((track) => track.stop());
+          cameraStream = null;
+        }
+
+        cameraVideo.srcObject = null;
+        cameraVideo.classList.add('hidden');
+        liveBadge.classList.add('hidden');
+        cameraBtnLabel.textContent = 'Open camera';
+        dropzone.classList.add('cursor-pointer');
+      }
+
+      function runCameraLoop(timestamp) {
+        if (!isCameraActive) return;
+
+        // Throttle predictions to ~200ms for smooth UI & low battery usage
+        if (
+          !isPredictingFrame &&
+          timestamp - lastPredictTime >= 200 &&
+          cameraVideo.readyState >= 2 &&
+          model
+        ) {
+          lastPredictTime = timestamp;
+          isPredictingFrame = true;
+
+          model
+            .predict(cameraVideo)
+            .then((predictions) => {
+              if (isCameraActive) {
+                renderPredictions(predictions, true);
+              }
+            })
+            .catch((err) => {
+              console.error('Live prediction error:', err);
+            })
+            .finally(() => {
+              isPredictingFrame = false;
+            });
+        }
+
+        animationFrameId = requestAnimationFrame(runCameraLoop);
+      }
+
+      async function startCamera() {
+        clearError();
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showError(
+            'Camera access is not supported in this browser or requires a secure (HTTPS) connection.'
+          );
+          return;
+        }
+
+        try {
+          setStatus('Requesting camera permission...', true);
+
+          // Prefer rear camera on mobile, fallback to any available camera
+          try {
+            cameraStream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: { ideal: 'environment' } },
+              audio: false,
+            });
+          } catch (facingErr) {
+            cameraStream = await navigator.mediaDevices.getUserMedia({
+              video: true,
+              audio: false,
+            });
+          }
+
+          cameraVideo.srcObject = cameraStream;
+          await cameraVideo.play();
+
+          isCameraActive = true;
+          emptyState.classList.add('hidden');
+          previewImage.classList.add('hidden');
+          cameraVideo.classList.remove('hidden');
+          liveBadge.classList.remove('hidden');
+          cameraBtnLabel.textContent = 'Stop camera';
+          dropzone.classList.remove('cursor-pointer');
+
+          await ensureModelLoaded();
+          if (!isCameraActive) return;
+
+          setStatus('Live camera active — analyzing frames in real time.', false);
+          lastPredictTime = 0;
+          animationFrameId = requestAnimationFrame(runCameraLoop);
+        } catch (err) {
+          console.error('Camera error:', err);
+          stopCamera();
+          setStatus('Camera could not be started.', false);
+
+          if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) {
+            showError(
+              'Camera permission was denied. Please allow camera access in your browser settings, or upload a photo instead.'
+            );
+          } else {
+            showError(
+              err && err.message
+                ? err.message
+                : 'Unable to access your camera. Make sure no other app is using it and try again.'
+            );
+          }
+        }
+      }
+
+      cameraBtn.addEventListener('click', () => {
+        if (isCameraActive) {
+          stopCamera();
+          emptyState.classList.remove('hidden');
+          setStatus('Camera stopped. Choose a photo or open the camera to try again.', false);
+        } else {
+          startCamera();
+        }
+      });
+
+      // Clean up camera tracks if user navigates away
+      window.addEventListener('beforeunload', () => {
+        stopCamera();
+      });
+    })();
+  </script>
+</body>
+</html>
