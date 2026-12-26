@@ -95,7 +95,7 @@
 
         <input id="logoFileInput" type="file" accept="image/*" class="hidden" />
 
-        <button type="button" onclick="switchTab('home')" class="text-left leading-tight focus:outline-none cursor-pointer">
+        <button type="button" data-tab-nav="home" class="text-left leading-tight focus:outline-none cursor-pointer">
           <div class="text-lg sm:text-xl font-extrabold tracking-tight text-ocean-navy">
             Golden Phoenix
           </div>
@@ -107,16 +107,16 @@
 
       <!-- Navigation Tabs -->
       <nav aria-label="Main navigation" class="flex items-center gap-4 sm:gap-7 overflow-x-auto">
-        <button type="button" data-tab-btn="home" onclick="switchTab('home')" class="nav-tab text-sm font-bold text-ocean-navy py-2 border-b-2 border-ocean-teal cursor-pointer whitespace-nowrap">
+        <button type="button" data-tab-btn="home" data-tab-nav="home" class="nav-tab text-sm font-bold text-ocean-navy py-2 border-b-2 border-ocean-teal cursor-pointer whitespace-nowrap">
           Home
         </button>
-        <button type="button" data-tab-btn="learn" onclick="switchTab('learn')" class="nav-tab text-sm font-semibold text-ocean-muted hover:text-ocean-navy py-2 border-b-2 border-transparent transition-colors cursor-pointer whitespace-nowrap">
+        <button type="button" data-tab-btn="learn" data-tab-nav="learn" class="nav-tab text-sm font-semibold text-ocean-muted hover:text-ocean-navy py-2 border-b-2 border-transparent transition-colors cursor-pointer whitespace-nowrap">
           Learn
         </button>
-        <button type="button" data-tab-btn="identify" onclick="switchTab('identify')" class="nav-tab text-sm font-semibold text-ocean-muted hover:text-ocean-navy py-2 border-b-2 border-transparent transition-colors cursor-pointer whitespace-nowrap">
+        <button type="button" data-tab-btn="identify" data-tab-nav="identify" class="nav-tab text-sm font-semibold text-ocean-muted hover:text-ocean-navy py-2 border-b-2 border-transparent transition-colors cursor-pointer whitespace-nowrap">
           Identify
         </button>
-        <button type="button" data-tab-btn="survey" onclick="switchTab('survey')" class="nav-tab text-sm font-semibold text-ocean-muted hover:text-ocean-navy py-2 border-b-2 border-transparent transition-colors cursor-pointer whitespace-nowrap">
+        <button type="button" data-tab-btn="survey" data-tab-nav="survey" class="nav-tab text-sm font-semibold text-ocean-muted hover:text-ocean-navy py-2 border-b-2 border-transparent transition-colors cursor-pointer whitespace-nowrap">
           Survey
         </button>
       </nav>
@@ -131,7 +131,6 @@
     <section data-tab="home" class="tab-panel py-10 sm:py-16 px-4 sm:px-6 lg:px-8">
       <div class="max-w-6xl mx-auto">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          <!-- Hero Copy -->
           <div class="lg:col-span-7">
             <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-ocean-callout border border-ocean-border text-ocean-teal text-xs font-bold tracking-[0.12em] uppercase mb-5">
               <span class="w-2 h-2 rounded-full bg-ocean-tealLight"></span>
@@ -146,15 +145,15 @@
             <div class="flex flex-wrap items-center gap-3.5">
               <button
                 type="button"
-                onclick="switchTab('identify')"
+                data-tab-nav="identify"
                 class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-ocean-primary hover:bg-ocean-hover text-white text-sm font-semibold shadow-sm transition-colors cursor-pointer"
               >
                 Try the AI Identifier
-                <span aria-hidden="true">→</span>
+                <span aria-hidden="true">-&gt;</span>
               </button>
               <button
                 type="button"
-                onclick="switchTab('learn')"
+                data-tab-nav="learn"
                 class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-white hover:bg-ocean-callout border border-ocean-border text-ocean-navy text-sm font-semibold transition-colors cursor-pointer"
               >
                 Meet stinknet
@@ -162,12 +161,11 @@
             </div>
           </div>
 
-          <!-- Featured Card -->
           <div class="lg:col-span-5">
             <div class="bg-white rounded-2xl border border-ocean-border shadow-sm p-6 sm:p-7">
               <div class="aspect-[4/3] rounded-xl bg-ocean-preview border border-ocean-border flex flex-col items-center justify-center text-center p-6 mb-5">
                 <div class="w-20 h-20 rounded-full bg-amber-300/90 border-4 border-amber-500/40 shadow-inner flex items-center justify-center mb-4">
-                  <span class="text-3xl" aria-hidden="true">🌼</span>
+                  <span class="text-3xl" aria-hidden="true">&#127804;</span>
                 </div>
                 <p class="text-xs font-bold uppercase tracking-[0.14em] text-ocean-teal mb-1">Key Field Clue</p>
                 <p class="text-lg font-extrabold text-ocean-navy">Button-shaped yellow heads</p>
@@ -191,7 +189,6 @@
           </div>
         </div>
 
-        <!-- Ribbon Banner -->
         <div class="mt-12 rounded-2xl bg-ocean-navy text-white px-6 py-5 sm:px-8 sm:py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
             <p class="text-xs font-bold tracking-[0.14em] uppercase text-ocean-tealLight mb-1">FLL Innovation Project · 2026</p>
@@ -201,7 +198,7 @@
           </div>
           <button
             type="button"
-            onclick="switchTab('survey')"
+            data-tab-nav="survey"
             class="px-4 py-2.5 rounded-xl bg-ocean-teal hover:bg-ocean-tealLight text-white text-xs font-bold uppercase tracking-wider shrink-0 transition-colors cursor-pointer"
           >
             Share Feedback
@@ -227,7 +224,6 @@
           </p>
         </div>
 
-        <!-- 3 Info Cards -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
           <article class="bg-white rounded-2xl border border-ocean-border shadow-sm p-6 flex flex-col">
             <div class="w-11 h-11 rounded-xl bg-ocean-callout text-ocean-teal flex items-center justify-center font-extrabold text-lg mb-4">
@@ -260,7 +256,6 @@
           </article>
         </div>
 
-        <!-- Dark Trailhead Routine Bar -->
         <div class="rounded-2xl bg-ocean-navy text-white p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div>
             <p class="text-xs font-bold tracking-[0.14em] uppercase text-ocean-tealLight mb-2">
@@ -275,10 +270,10 @@
           </div>
           <button
             type="button"
-            onclick="switchTab('identify')"
+            data-tab-nav="identify"
             class="px-6 py-3.5 rounded-xl bg-white text-ocean-navy hover:bg-ocean-ice text-sm font-bold shrink-0 transition-colors cursor-pointer"
           >
-            Put your eye to the test →
+            Put your eye to the test -&gt;
           </button>
         </div>
       </div>
@@ -302,7 +297,6 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-stretch">
-          <!-- LEFT CARD: IMAGE UPLOAD & LIVE CAMERA -->
           <div class="bg-white rounded-2xl border border-ocean-border shadow-sm p-5 sm:p-7 flex flex-col justify-between">
             <div>
               <div
@@ -391,7 +385,6 @@
             </div>
           </div>
 
-          <!-- RIGHT CARD: MODEL SUGGESTION & CONFIDENCE BARS -->
           <div class="bg-white rounded-2xl border border-ocean-border shadow-sm p-5 sm:p-7 flex flex-col justify-between">
             <div>
               <p class="text-xs font-bold tracking-[0.14em] uppercase text-ocean-teal mb-2">
@@ -431,10 +424,10 @@
                 </p>
                 <button
                   type="button"
-                  onclick="switchTab('survey')"
+                  data-tab-nav="survey"
                   class="text-xs font-bold text-ocean-teal hover:text-ocean-navy underline underline-offset-4 whitespace-nowrap cursor-pointer"
                 >
-                  Help shape our solution →
+                  Help shape our solution -&gt;
                 </button>
               </div>
             </div>
@@ -461,7 +454,6 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-          <!-- Survey Form -->
           <form id="surveyForm" class="lg:col-span-8 bg-white rounded-2xl border border-ocean-border shadow-sm p-6 sm:p-8 space-y-6">
             <div>
               <label for="qFrequency" class="block text-sm font-bold text-ocean-navy mb-2">
@@ -560,7 +552,6 @@
             </div>
           </form>
 
-          <!-- Local Stats & Export Card -->
           <aside class="lg:col-span-4 space-y-5">
             <div class="bg-white rounded-2xl border border-ocean-border shadow-sm p-6">
               <p class="text-xs font-bold tracking-[0.14em] uppercase text-ocean-teal mb-2">
@@ -591,12 +582,10 @@
     </section>
   </main>
 
-  <!-- Footer -->
   <footer class="py-6 px-4 text-center text-xs text-ocean-muted border-t border-ocean-border/70 bg-white/60">
     An Innovation Project by <span class="font-semibold text-ocean-navy">Golden Phoenix #61064</span> · Powered by TensorFlow.js &amp; Teachable Machine
   </footer>
 
-  <!-- Toast Notification -->
   <div
     id="toast"
     role="status"
@@ -607,9 +596,6 @@
     <span id="toastText">Saved!</span>
   </div>
 
-  <!-- =====================================================================
-       APPLICATION LOGIC
-       ===================================================================== -->
   <script>
     (function () {
       'use strict';
@@ -618,7 +604,6 @@
       const FORMSUBMIT_ENDPOINT = 'https://formsubmit.co/ajax/yangshu5@gmail.com';
       const STORAGE_KEY = 'gp61064_stinknet_survey_v1';
 
-      // Toast helper
       const toast = document.getElementById('toast');
       const toastText = document.getElementById('toastText');
       let toastTimer = null;
@@ -635,8 +620,44 @@
         }, 2800);
       }
 
-      // Tab Navigation
-      window.switchTab = function (tabName) {
+      const dropzone = document.getElementById('dropzone');
+      const emptyState = document.getElementById('emptyState');
+      const previewImage = document.getElementById('previewImage');
+      const cameraVideo = document.getElementById('cameraVideo');
+      const liveBadge = document.getElementById('liveBadge');
+      const fileInput = document.getElementById('fileInput');
+      const choosePhotoBtn = document.getElementById('choosePhotoBtn');
+      const cameraBtn = document.getElementById('cameraBtn');
+      const cameraBtnLabel = document.getElementById('cameraBtnLabel');
+      const sampleBtn = document.getElementById('sampleBtn');
+
+      const resultHeading = document.getElementById('resultHeading');
+      const loadingSpinner = document.getElementById('loadingSpinner');
+      const statusText = document.getElementById('statusText');
+      const errorBox = document.getElementById('errorBox');
+      const resultsContainer = document.getElementById('resultsContainer');
+
+      let model = null;
+      let cameraStream = null;
+      let cameraLoopId = null;
+      let isCameraRunning = false;
+
+      function stopCamera() {
+        isCameraRunning = false;
+        if (cameraLoopId) {
+          cancelAnimationFrame(cameraLoopId);
+          cameraLoopId = null;
+        }
+        if (cameraStream) {
+          cameraStream.getTracks().forEach((t) => t.stop());
+          cameraStream = null;
+        }
+        if (cameraVideo) cameraVideo.classList.add('hidden');
+        if (liveBadge) liveBadge.classList.add('hidden');
+        if (cameraBtnLabel) cameraBtnLabel.textContent = 'Open camera';
+      }
+
+      function switchTab(tabName) {
         document.querySelectorAll('.tab-panel').forEach((panel) => {
           panel.classList.toggle('hidden', panel.dataset.tab !== tabName);
         });
@@ -653,9 +674,14 @@
         if (tabName !== 'identify') {
           stopCamera();
         }
-      };
+      }
 
-      // Logo Loader
+      window.switchTab = switchTab;
+
+      document.querySelectorAll('[data-tab-nav]').forEach((el) => {
+        el.addEventListener('click', () => switchTab(el.dataset.tabNav));
+      });
+
       const teamLogo = document.getElementById('teamLogo');
       const loadLogoBtn = document.getElementById('loadLogoBtn');
       const logoFileInput = document.getElementById('logoFileInput');
@@ -681,29 +707,6 @@
         });
       }
 
-      // Teachable Machine AI Identifier
-      const dropzone = document.getElementById('dropzone');
-      const emptyState = document.getElementById('emptyState');
-      const previewImage = document.getElementById('previewImage');
-      const cameraVideo = document.getElementById('cameraVideo');
-      const liveBadge = document.getElementById('liveBadge');
-      const fileInput = document.getElementById('fileInput');
-      const choosePhotoBtn = document.getElementById('choosePhotoBtn');
-      const cameraBtn = document.getElementById('cameraBtn');
-      const cameraBtnLabel = document.getElementById('cameraBtnLabel');
-      const sampleBtn = document.getElementById('sampleBtn');
-
-      const resultHeading = document.getElementById('resultHeading');
-      const loadingSpinner = document.getElementById('loadingSpinner');
-      const statusText = document.getElementById('statusText');
-      const errorBox = document.getElementById('errorBox');
-      const resultsContainer = document.getElementById('resultsContainer');
-
-      let model = null;
-      let cameraStream = null;
-      let cameraLoopId = null;
-      let isCameraRunning = false;
-
       function setStatus(message, loading = false) {
         statusText.textContent = message;
         loadingSpinner.classList.toggle('hidden', !loading);
@@ -723,7 +726,7 @@
       async function loadModel() {
         if (model) return model;
         clearError();
-        setStatus('Loading Teachable Machine model…', true);
+        setStatus('Loading Teachable Machine model...', true);
         if (typeof tmImage === 'undefined') {
           throw new Error('Teachable Machine library failed to load. Check your internet connection and reload.');
         }
@@ -736,24 +739,24 @@
         const sorted = [...predictions].sort((a, b) => b.probability - a.probability);
         const top = sorted[0];
         if (top) {
-          resultHeading.textContent = `Looks most like: ${top.className}`;
+          resultHeading.textContent = 'Looks most like: ' + top.className;
         }
         resultsContainer.classList.remove('hidden');
         resultsContainer.innerHTML = sorted
           .map((item, idx) => {
             const pct = Math.round(item.probability * 100);
             const barColor = idx === 0 ? 'bg-ocean-teal' : 'bg-slate-300';
-            return `
-              <div>
-                <div class="flex items-center justify-between text-sm font-semibold mb-1.5">
-                  <span class="text-ocean-navy">${item.className}</span>
-                  <span class="text-ocean-muted">${pct}%</span>
-                </div>
-                <div class="w-full h-3 rounded-full bg-ocean-preview overflow-hidden">
-                  <div class="progress-fill h-full rounded-full ${barColor}" style="width: ${pct}%;"></div>
-                </div>
-              </div>
-            `;
+            return (
+              '<div>' +
+                '<div class="flex items-center justify-between text-sm font-semibold mb-1.5">' +
+                  '<span class="text-ocean-navy">' + item.className + '</span>' +
+                  '<span class="text-ocean-muted">' + pct + '%</span>' +
+                '</div>' +
+                '<div class="w-full h-3 rounded-full bg-ocean-preview overflow-hidden">' +
+                  '<div class="progress-fill h-full rounded-full ' + barColor + '" style="width: ' + pct + '%;"></div>' +
+                '</div>' +
+              '</div>'
+            );
           })
           .join('');
       }
@@ -762,7 +765,7 @@
         try {
           clearError();
           const loaded = await loadModel();
-          setStatus('Analyzing image…', true);
+          setStatus('Analyzing image...', true);
           const predictions = await loaded.predict(el);
           renderPredictions(predictions);
           setStatus('Analysis complete.', false);
@@ -785,21 +788,6 @@
           emptyState.classList.add('hidden');
         };
         reader.readAsDataURL(file);
-      }
-
-      function stopCamera() {
-        isCameraRunning = false;
-        if (cameraLoopId) {
-          cancelAnimationFrame(cameraLoopId);
-          cameraLoopId = null;
-        }
-        if (cameraStream) {
-          cameraStream.getTracks().forEach((t) => t.stop());
-          cameraStream = null;
-        }
-        cameraVideo.classList.add('hidden');
-        liveBadge.classList.add('hidden');
-        cameraBtnLabel.textContent = 'Open camera';
       }
 
       async function cameraLoop() {
@@ -825,7 +813,7 @@
             throw new Error('Camera access is not supported in this browser.');
           }
           await loadModel();
-          setStatus('Starting camera…', true);
+          setStatus('Starting camera...', true);
           cameraStream = await navigator.mediaDevices.getUserMedia({
             video: { facingMode: 'environment' },
             audio: false,
@@ -847,60 +835,159 @@
 
       function loadSample() {
         stopCamera();
-        const sampleSvg =
-          'data:image/svg+xml;charset=utf-8,' +
-          encodeURIComponent(
-            `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">
-              <rect width="400" height="300" fill="#DDEBF0"/>
-              <path d="M200 280 C200 210, 195 160, 200 110" stroke="#2D6A4F" stroke-width="10" fill="none" stroke-linecap="round"/>
-              <path d="M200 210 C150 200, 120 175, 110 155" stroke="#40916C" stroke-width="7" fill="none" stroke-linecap="round"/>
-              <path d="M200 185 C250 175, 280 150, 290 130" stroke="#40916C" stroke-width="7" fill="none" stroke-linecap="round"/>
-              <circle cx="200" cy="95" r="38" fill="#F4D35E"/>
-              <circle cx="145" cy="145" r="22" fill="#EE964B" opacity="0.25"/>
-              <circle cx="200" cy="95" r="30" fill="#E9C46A"/>
-              <circle cx="192" cy="88" r="5" fill="#D4A017"/>
-              <circle cx="210" cy="96" r="6" fill="#D4A017"/>
-              <circle cx="198" cy="108" r="5" fill="#D4A017"/>
-            </svg>`
-          );
+        const svg =
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300">' +
+          '<rect width="400" height="300" fill="#DDEBF0"/>' +
+          '<path d="M200 280 C200 210, 195 160, 200 110" stroke="#2D6A4F" stroke-width="10" fill="none" stroke-linecap="round"/>' +
+          '<path d="M200 210 C150 200, 120 175, 110 155" stroke="#40916C" stroke-width="7" fill="none" stroke-linecap="round"/>' +
+          '<path d="M200 185 C250 175, 280 150, 290 130" stroke="#40916C" stroke-width="7" fill="none" stroke-linecap="round"/>' +
+          '<circle cx="200" cy="95" r="38" fill="#F4D35E"/>' +
+          '<circle cx="145" cy="145" r="22" fill="#EE964B" opacity="0.25"/>' +
+          '<circle cx="200" cy="95" r="30" fill="#E9C46A"/>' +
+          '<circle cx="192" cy="88" r="5" fill="#D4A017"/>' +
+          '<circle cx="210" cy="96" r="6" fill="#D4A017"/>' +
+          '<circle cx="198" cy="108" r="5" fill="#D4A017"/>' +
+          '</svg>';
         previewImage.onload = () => predictElement(previewImage);
-        previewImage.src = sampleSvg;
+        previewImage.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
         previewImage.classList.remove('hidden');
         emptyState.classList.add('hidden');
         showToast('Sample image loaded!');
       }
 
-      choosePhotoBtn.addEventListener('click', () => fileInput.click());
-      dropzone.addEventListener('click', () => {
-        if (!isCameraRunning) fileInput.click();
-      });
-      dropzone.addEventListener('keydown', (e) => {
-        if ((e.key === 'Enter' || e.key === ' ') && !isCameraRunning) {
+      if (choosePhotoBtn && fileInput) {
+        choosePhotoBtn.addEventListener('click', () => fileInput.click());
+      }
+      if (dropzone && fileInput) {
+        dropzone.addEventListener('click', () => {
+          if (!isCameraRunning) fileInput.click();
+        });
+        dropzone.addEventListener('keydown', (e) => {
+          if ((e.key === 'Enter' || e.key === ' ') && !isCameraRunning) {
+            e.preventDefault();
+            fileInput.click();
+          }
+        });
+        dropzone.addEventListener('dragover', (e) => {
           e.preventDefault();
-          fileInput.click();
-        }
-      });
-      fileInput.addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (file) handleImageFile(file);
-        fileInput.value = '';
-      });
-      dropzone.addEventListener('dragover', (e) => {
-        e.preventDefault();
-        dropzone.classList.add('border-ocean-teal', 'bg-ocean-callout');
-      });
-      dropzone.addEventListener('dragleave', () => {
-        dropzone.classList.remove('border-ocean-teal', 'bg-ocean-callout');
-      });
-      dropzone.addEventListener('drop', (e) => {
-        e.preventDefault();
-        dropzone.classList.remove('border-ocean-teal', 'bg-ocean-callout');
-        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-        if (file) handleImageFile(file);
-      });
-      cameraBtn.addEventListener('click', toggleCamera);
-      sampleBtn.addEventListener('click', loadSample);
+          dropzone.classList.add('border-ocean-teal', 'bg-ocean-callout');
+        });
+        dropzone.addEventListener('dragleave', () => {
+          dropzone.classList.remove('border-ocean-teal', 'bg-ocean-callout');
+        });
+        dropzone.addEventListener('drop', (e) => {
+          e.preventDefault();
+          dropzone.classList.remove('border-ocean-teal', 'bg-ocean-callout');
+          const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (file) handleImageFile(file);
+        });
+      }
+      if (fileInput) {
+        fileInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (file) handleImageFile(file);
+          fileInput.value = '';
+        });
+      }
+      if (cameraBtn) cameraBtn.addEventListener('click', toggleCamera);
+      if (sampleBtn) sampleBtn.addEventListener('click', loadSample);
 
-      // Survey Logic (Local Storage + FormSubmit Email + CSV Export)
+      // Survey Logic
       const surveyForm = document.getElementById('surveyForm');
-      const survey
+      const surveySubmitBtn = document.getElementById('surveySubmitBtn');
+      const surveyStatus = document.getElementById('surveyStatus');
+      const localCount = document.getElementById('localCount');
+      const downloadCsvBtn = document.getElementById('downloadCsvBtn');
+
+      function getSavedResponses() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function updateLocalCount() {
+        if (localCount) localCount.textContent = String(getSavedResponses().length);
+      }
+
+      updateLocalCount();
+
+      if (surveyForm) {
+        surveyForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          surveySubmitBtn.disabled = true;
+          surveyStatus.textContent = 'Sending response...';
+
+          const entry = {
+            Timestamp: new Date().toISOString(),
+            'Trail Visit Frequency': document.getElementById('qFrequency').value,
+            'Heard of Stinknet Before': document.getElementById('qAwareness').value,
+            'Spotted Stinknet Before': document.getElementById('qSpotted').value,
+            'Ease of AI Identifier': document.getElementById('qEase').value,
+            'Usefulness Rating': document.getElementById('qUseful').value,
+            'Likelihood to Brush Boots': document.getElementById('qBrush').value,
+            Comments: document.getElementById('qComments').value.trim(),
+          };
+
+          const saved = getSavedResponses();
+          saved.push(entry);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+          updateLocalCount();
+
+          try {
+            const res = await fetch(FORMSUBMIT_ENDPOINT, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                Accept: 'application/json',
+              },
+              body: JSON.stringify(Object.assign({
+                _subject: 'New Stinknet Trail Quest Survey Response',
+                _captcha: 'false',
+              }, entry)),
+            });
+            if (res.ok) {
+              surveyStatus.textContent = 'Thank you! Response saved and sent.';
+              showToast('Survey submitted!');
+              surveyForm.reset();
+            } else {
+              surveyStatus.textContent = 'Saved on this device, but email delivery failed.';
+            }
+          } catch (_) {
+            surveyStatus.textContent = 'Saved on this device (offline or blocked).';
+          } finally {
+            surveySubmitBtn.disabled = false;
+          }
+        });
+      }
+
+      if (downloadCsvBtn) {
+        downloadCsvBtn.addEventListener('click', () => {
+          const rows = getSavedResponses();
+          if (!rows.length) {
+            showToast('No responses saved yet.');
+            return;
+          }
+          const headers = Object.keys(rows[0]);
+          const escapeCell = (val) => '"' + String(val || '').replace(/"/g, '""') + '"';
+          const csv = [
+            headers.map(escapeCell).join(','),
+            ...rows.map((r) => headers.map((h) => escapeCell(r[h])).join(',')),
+          ].join('\n');
+
+          const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'stinknet-survey-responses.csv';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
